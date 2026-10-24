@@ -469,11 +469,14 @@ env_get_value(char **s, char *e, bool add_blank, bool no_colon)
 	t = e;
 
 	while ((*e) && (*e != ',')) {
-		/* UTF-8 のマルチバイト文字は読み飛ばす */
+		/* UTF-8 のマルチバイト文字は読み飛ばす。途切れた文字で
+		 * 終端や区切りを越えないよう 1 バイトずつ確かめる */
 		if ((unsigned char)*e & 0x80) {
 			size_t cpsize = utf8codepointcalcsize(e);
-			e += cpsize;
-			i += cpsize;
+			while (cpsize-- > 0 && *e && *e != ',') {
+				e++;
+				i++;
+			}
 			continue;
 		}
 		if (*e == ':' && no_colon) {
