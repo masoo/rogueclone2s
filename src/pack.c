@@ -464,8 +464,9 @@ call_it(void)
 	}
 	id_table = get_id_table(obj);
 
-	if (get_input_line(mesg[111], "", buf, id_table[obj->which_kind].title,
-		0, 1)) {
+	/* 末尾に空白を追加する分を除いた大きさを渡す */
+	if (get_input_line(mesg[111], "", buf, sizeof(buf) - 2,
+		id_table[obj->which_kind].title, 0, 1)) {
 		ch = *buf;
 		/* ASCII文字で始まる場合はスペースを追記する */
 		if (ch >= ' ' && !((unsigned char)ch & 0x80)) {

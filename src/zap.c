@@ -320,7 +320,8 @@ wizardize(void)
 		wizard = false;
 		message("もはや、魔法使いではない。", 0);
 	} else {
-		if (get_input_line("魔法使いの合言葉は？", "", buf, "", 0, 0)) {
+		if (get_input_line("魔法使いの合言葉は？", "", buf, sizeof(buf),
+			"", 0, 0)) {
 			(void)xxx(1);
 			xxxx(buf, strlen(buf));
 			if (!memcmp(buf, wiz_passwd, 11)) {

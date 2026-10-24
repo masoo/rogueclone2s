@@ -325,10 +325,10 @@ read_room(FILE *fp, room *r)
 void
 save_game(void)
 {
-	char fname[64];
+	char fname[ROGUE_PATH_MAX];
 
 	if (!get_input_line("セーブするファイル名は？", save_file, fname,
-		"ゲームのセーブを中止しました。", 0, 1)) {
+		sizeof(fname), "ゲームのセーブを中止しました。", 0, 1)) {
 		return;
 	}
 	check_message();

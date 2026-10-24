@@ -498,7 +498,8 @@ options(void)
 			bbuf[i] = (ch == 'y');
 			i++;
 		} else {
-			j = input_line(i, pos[i] + 2, cbuf[i], optbuf, ch);
+			j = input_line(i, pos[i] + 2, cbuf[i], optbuf,
+			    sizeof(cbuf[i]), ch);
 			mvaddch(i, 1, ' ');
 			if (j < 0) {
 				break;

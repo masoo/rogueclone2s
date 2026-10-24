@@ -157,13 +157,13 @@ get_direction(void)
  * メッセージ行で文字列入力を受け付ける
  */
 int
-get_input_line(char *prompt, char *insert, char *buf, char *if_cancelled,
-    bool add_blank, bool do_echo)
+get_input_line(char *prompt, char *insert, char *buf, size_t bufsize,
+    char *if_cancelled, bool add_blank, bool do_echo)
 {
 	int n;
 
-	n = do_input_line(1, 0, 0, prompt, insert, buf, if_cancelled, add_blank,
-	    do_echo, 0);
+	n = do_input_line(1, 0, 0, prompt, insert, buf, bufsize, if_cancelled,
+	    add_blank, do_echo, 0);
 	return ((n < 0) ? 0 : n);
 }
 
@@ -172,25 +172,39 @@ get_input_line(char *prompt, char *insert, char *buf, char *if_cancelled,
  * 指定位置で文字列入力を受け付ける
  */
 int
-input_line(int row, int col, char *insert, char *buf, int ch)
+input_line(int row, int col, char *insert, char *buf, size_t bufsize, int ch)
 {
-	return do_input_line(0, row, col, "", insert, buf, "", 0, 1, ch);
+	return do_input_line(0, row, col, "", insert, buf, bufsize, "", 0, 1,
+	    ch);
 }
 
 /*
  * do_input_line
  * 文字列入力の共通処理を行う
+ * bufsize は buf の大きさ。終端と add_blank の空白の分を除いた
+ * bufsize - 2 バイトまで入力できる。insert もこの範囲に収まるように
+ * コードポイント単位で切り詰めてコピーする。
  */
 int
 do_input_line(bool is_msg, int row, int col, char *prompt, char *insert,
-    char *buf, char *if_cancelled, bool add_blank, bool do_echo, int first_ch)
+    char *buf, size_t bufsize, char *if_cancelled, bool add_blank,
+    bool do_echo, int first_ch)
 {
 	short ch;
-	short i = 0, n = 0;
-	short cp_bytes[MAX_TITLE_LENGTH]; /* 各コードポイントのバイト数 */
-	short cp_width[MAX_TITLE_LENGTH]; /* 各コードポイントの表示幅 */
-	short ncp = 0;         /* 入力済みコードポイント数 */
-	short display_col = 0; /* 現在の表示カラム位置 */
+	int i = 0, n = 0;
+	int limit;           /* 入力できる最大バイト数 */
+	int ncp = 0;         /* 入力済みコードポイント数 */
+	int display_col = 0; /* 現在の表示カラム位置 */
+
+	if (bufsize < 3) {
+		if (bufsize > 0) {
+			buf[0] = 0;
+		}
+		return 0;
+	}
+	limit = (int)bufsize - 2;
+	short cp_bytes[limit]; /* 各コードポイントのバイト数 */
+	short cp_width[limit]; /* 各コードポイントの表示幅 */
 
 	if (is_msg) {
 		message(prompt, 0);
@@ -200,26 +214,31 @@ do_input_line(bool is_msg, int row, int col, char *prompt, char *insert,
 	}
 
 	if (insert[0]) {
-		mvaddstr_rogue(row, col + n, insert);
-		(void)strcpy(buf, insert);
-		i = strlen(insert);
-		/* 既存テキストのコードポイント情報を記録する */
-		ncp = 0;
-		display_col = 0;
-		short k = 0;
-		while (k < i) {
-			size_t cpsize = utf8codepointcalcsize(&buf[k]);
+		/* buf に収まる範囲でコードポイント単位にコピーする */
+		int len = strlen(insert);
+		int k = 0;
+		while (k < len) {
+			size_t cpsize = utf8codepointcalcsize(&insert[k]);
 			utf8_int32_t cp;
-			utf8codepoint(&buf[k], &cp);
-			int w = (cp < 0x80) ? 1 : wcwidth((wchar_t)cp);
+			int w;
+
+			if (k + (int)cpsize > len || k + (int)cpsize > limit) {
+				break;
+			}
+			utf8codepoint(&insert[k], &cp);
+			w = (cp < 0x80) ? 1 : wcwidth((wchar_t)cp);
 			if (w < 0)
 				w = 0;
+			memcpy(&buf[k], &insert[k], cpsize);
 			cp_bytes[ncp] = (short)cpsize;
 			cp_width[ncp] = (short)w;
 			display_col += w;
 			ncp++;
 			k += cpsize;
 		}
+		i = k;
+		buf[i] = 0;
+		mvaddstr_rogue(row, col + n, buf);
 		move(row, col + n + display_col);
 		refresh();
 	}
@@ -242,7 +261,7 @@ do_input_line(bool is_msg, int row, int col, char *prompt, char *insert,
 				    cp_width[ncp] == 2 ? "  " : " ");
 				move(row, col + n + display_col);
 			}
-		} else if (ch >= ' ' && ch < 0x7f && i < MAX_TITLE_LENGTH - 2) {
+		} else if (ch >= ' ' && ch < 0x7f && i < limit) {
 			/* ASCII 印字可能文字 */
 			if ((ch != ' ') || (i > 0)) {
 				buf[i] = ch;
@@ -255,7 +274,7 @@ do_input_line(bool is_msg, int row, int col, char *prompt, char *insert,
 				}
 				i++;
 			}
-		} else if ((ch & 0xC0) == 0xC0 && i < MAX_TITLE_LENGTH - 5) {
+		} else if ((ch & 0xC0) == 0xC0) {
 			/* UTF-8 マルチバイト文字の先頭バイト */
 			size_t expected;
 			if ((ch & 0xF8) == 0xF0)
@@ -265,28 +284,31 @@ do_input_line(bool is_msg, int row, int col, char *prompt, char *insert,
 			else
 				expected = 2;
 
-			buf[i] = ch;
-			for (size_t b = 1; b < expected; b++) {
-				buf[i + b] = rgetchar();
-			}
+			/* 収まらない場合は捨てる。後続バイトは次の周回で捨てられる */
+			if (i + (int)expected <= limit) {
+				buf[i] = ch;
+				for (size_t b = 1; b < expected; b++) {
+					buf[i + b] = rgetchar();
+				}
 
-			utf8_int32_t cp;
-			utf8codepoint(&buf[i], &cp);
-			int w = wcwidth((wchar_t)cp);
-			if (w < 0)
-				w = 0;
-			cp_bytes[ncp] = (short)expected;
-			cp_width[ncp] = (short)w;
-			ncp++;
-			display_col += w;
+				utf8_int32_t cp;
+				utf8codepoint(&buf[i], &cp);
+				int w = wcwidth((wchar_t)cp);
+				if (w < 0)
+					w = 0;
+				cp_bytes[ncp] = (short)expected;
+				cp_width[ncp] = (short)w;
+				ncp++;
+				display_col += w;
 
-			if (do_echo) {
-				char tmp[5];
-				memcpy(tmp, &buf[i], expected);
-				tmp[expected] = '\0';
-				addstr(tmp);
+				if (do_echo) {
+					char tmp[5];
+					memcpy(tmp, &buf[i], expected);
+					tmp[expected] = '\0';
+					addstr(tmp);
+				}
+				i += expected;
 			}
-			i += expected;
 		}
 		refresh();
 	}
