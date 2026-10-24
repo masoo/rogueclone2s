@@ -720,17 +720,16 @@ id_all(void)
 int
 name_cmp(char *s1, char *s2)
 {
-	short i = 0;
+	char *p;
 	int r;
 
-	while (s1[i] != ':') {
-		/* UTF-8 コードポイント単位でスキップする */
-		size_t cpsize = utf8codepointcalcsize(&s1[i]);
-		i += cpsize;
+	/* ':' は ASCII なので UTF-8 の多バイト文字の途中には現れない */
+	if (!(p = strchr(s1, ':'))) {
+		return strcmp(s1, s2);
 	}
-	s1[i] = 0;
+	*p = 0;
 	r = strcmp(s1, s2);
-	s1[i] = ':';
+	*p = ':';
 	return r;
 }
 #endif /* TOPSCO */
