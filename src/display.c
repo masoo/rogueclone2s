@@ -129,7 +129,7 @@ init_color_attr(void)
 	set_colorpair_number(rogue.fchar, colormap_list[4]);
 
 	if (!use_color) {
-		for (k = 0; k < 128; k++) {
+		for (k = 0; k < 256; k++) {
 			set_colorpair_number(k, 0);
 		}
 	}
@@ -142,7 +142,8 @@ init_color_attr(void)
 int
 get_colorpair_number(utf8_int8_t ch)
 {
-	return ch_attr[ch];
+	/* char が符号付きでも負の添字にならないようにする */
+	return ch_attr[(unsigned char)ch];
 }
 
 /*
@@ -152,7 +153,7 @@ get_colorpair_number(utf8_int8_t ch)
 void
 set_colorpair_number(utf8_int8_t ch, int num)
 {
-	ch_attr[ch] = num;
+	ch_attr[(unsigned char)ch] = num;
 }
 
 /*
