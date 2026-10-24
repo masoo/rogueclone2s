@@ -426,6 +426,13 @@ set_opts(char *env)
 			ep++;
 		}
 		*p = 0;
+		/* 名前が空だと前方一致で全オプションに一致するので読み飛ばす */
+		if (optname[0] == 0) {
+			while (*ep && *ep != ',') {
+				ep++;
+			}
+			continue;
+		}
 		for (op = envopt; op->name; op++) {
 			if (strncmp(op->name, optname, strlen(optname))) {
 				continue;
