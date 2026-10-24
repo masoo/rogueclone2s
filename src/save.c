@@ -468,10 +468,10 @@ restore(char *fname)
 	detect_monster = read_bool(fp);
 	cur_level = read_int16(fp);
 	max_level = read_int16(fp);
-	read_string(hunger_str, fp);
+	read_string(hunger_str, HUNGER_STR_SIZE, fp);
 
 	(void)strcpy(tbuf, login_name);
-	read_string(login_name, fp);
+	read_string(login_name, MAX_USER_NAME_LENGTH, fp);
 	if (strcmp(tbuf, login_name)) {
 		clean_up("セーブファイルの持ち主が違います。");
 	}
@@ -654,7 +654,7 @@ rw_id(id id_table[], FILE *fp, int n, bool wr)
 		} else {
 			id_table[i].value = read_int16(fp);
 			id_table[i].id_status = read_uint16(fp);
-			read_string(id_table[i].title, fp);
+			read_string(id_table[i].title, MAX_MESG_BUFFER_SIZE, fp);
 		}
 	}
 }
@@ -679,13 +679,17 @@ write_string(char *s, FILE *fp)
  * 文字列をファイルから読み込む
  */
 void
-read_string(char *s, FILE *fp)
+read_string(char *s, size_t size, FILE *fp)
 {
 	short n;
 
 	n = read_int16(fp);
+	if (n <= 0 || (size_t)n > size) {
+		clean_up("セーブファイルが壊れています。");
+	}
 	r_read(fp, s, n);
 	xxxx(s, n);
+	s[n - 1] = '\0';
 }
 
 /*
