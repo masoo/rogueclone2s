@@ -39,7 +39,6 @@ bool being_held;
 
 extern short cur_level, max_level, blind, levitate, ring_exp;
 extern long level_points[];
-extern bool mon_disappeared;
 extern bool sustain_strength, maintain_armor;
 extern char *you_can_move_again;
 
@@ -233,7 +232,6 @@ disappear(object *monster)
 	forget_monster(monster);
 	take_from_pack(monster, &level_monsters);
 	free_object(monster);
-	mon_disappeared = true;
 }
 
 /* cough_up: モンスター死亡時にアイテムをドロップする */

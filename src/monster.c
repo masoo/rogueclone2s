@@ -31,7 +31,6 @@
 #include "throw.h"
 
 object level_monsters;
-bool mon_disappeared;
 
 utf8_int8_t *m_names[] = {mesg[307], mesg[308], mesg[309], mesg[310], mesg[311],
 	mesg[312], mesg[313], mesg[314], mesg[315], mesg[316], mesg[317],
@@ -153,7 +152,8 @@ gr_monster(object *monster, int mn)
  * 呼んで次のモンスターへ進めておく。
  */
 #define MV_MONS_MAX_DEPTH 16
-static object *mv_mons_next[MV_MONS_MAX_DEPTH];
+static object *mv_mons_next[MV_MONS_MAX_DEPTH]; /* 次に処理するモンスター */
+static object *mv_mons_cur[MV_MONS_MAX_DEPTH];  /* 処理中のモンスター */
 static int mv_mons_depth = 0;
 
 /*
@@ -168,6 +168,9 @@ forget_monster(object *monster)
 	for (d = 0; d < mv_mons_depth; d++) {
 		if (mv_mons_next[d] == monster) {
 			mv_mons_next[d] = monster->next_monster;
+		}
+		if (mv_mons_cur[d] == monster) {
+			mv_mons_cur[d] = NULL;
 		}
 	}
 }
@@ -194,11 +197,12 @@ mv_mons(void)
 	monster = level_monsters.next_monster;
 
 	while (monster) {
+		mv_mons_cur[d] = monster;
 		mv_mons_next[d] = monster->next_monster;
 		if (monster->m_flags & HASTED) {
-			mon_disappeared = false;
 			mv_monster(monster, rogue.row, rogue.col);
-			if (mon_disappeared) {
+			/* このモンスター自身が消えたら 2 回目の移動はしない */
+			if (mv_mons_cur[d] == NULL) {
 				goto NM;
 			}
 		} else if (monster->m_flags & SLOWED) {
@@ -216,6 +220,9 @@ mv_mons(void)
 		    !mon_can_go(monster, rogue.row, rogue.col)) {
 			flew = true;
 			mv_monster(monster, rogue.row, rogue.col);
+			if (mv_mons_cur[d] == NULL) {
+				goto NM;
+			}
 		}
 		if (!(flew && mon_can_go(monster, rogue.row, rogue.col))) {
 			mv_monster(monster, rogue.row, rogue.col);
