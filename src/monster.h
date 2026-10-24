@@ -6,6 +6,7 @@ typedef struct obj object;
 extern void put_mons(void);
 extern object *gr_monster(object *monster, int mn);
 extern void mv_mons(void);
+extern void forget_monster(object *monster);
 extern void party_monsters(int rn, int n);
 extern int gmc_row_col(int row, int col);
 extern int gmc(object *monster);

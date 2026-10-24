@@ -230,6 +230,7 @@ disappear(object *monster)
 	if (rogue_can_see(row, col)) {
 		mvaddch_rogue(row, col, get_dungeon_char(row, col));
 	}
+	forget_monster(monster);
 	take_from_pack(monster, &level_monsters);
 	free_object(monster);
 	mon_disappeared = true;

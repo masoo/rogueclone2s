@@ -147,23 +147,54 @@ gr_monster(object *monster, int mn)
 }
 
 /*
+ * mv_mons は処理中に特殊攻撃（凍結）から再帰的に呼ばれることがある。
+ * その間にモンスターが消えると、外側のループが覚えている「次の
+ * モンスター」が解放済みになるため、解放する側は forget_monster を
+ * 呼んで次のモンスターへ進めておく。
+ */
+#define MV_MONS_MAX_DEPTH 16
+static object *mv_mons_next[MV_MONS_MAX_DEPTH];
+static int mv_mons_depth = 0;
+
+/*
+ * forget_monster
+ * 解放されるモンスターを mv_mons の処理予定から外す
+ */
+void
+forget_monster(object *monster)
+{
+	int d;
+
+	for (d = 0; d < mv_mons_depth; d++) {
+		if (mv_mons_next[d] == monster) {
+			mv_mons_next[d] = monster->next_monster;
+		}
+	}
+}
+
+/*
  * mv_mons
  * 全モンスターを移動させる
  */
 void
 mv_mons(void)
 {
-	object *monster, *next_monster;
+	object *monster;
 	bool flew;
+	int d;
 
 	if (haste_self % 2) {
 		return;
 	}
+	if (mv_mons_depth >= MV_MONS_MAX_DEPTH) {
+		return;
+	}
+	d = mv_mons_depth++;
 
 	monster = level_monsters.next_monster;
 
 	while (monster) {
-		next_monster = monster->next_monster;
+		mv_mons_next[d] = monster->next_monster;
 		if (monster->m_flags & HASTED) {
 			mon_disappeared = false;
 			mv_monster(monster, rogue.row, rogue.col);
@@ -190,8 +221,9 @@ mv_mons(void)
 			mv_monster(monster, rogue.row, rogue.col);
 		}
 	NM:
-		monster = next_monster;
+		monster = mv_mons_next[d];
 	}
+	mv_mons_depth--;
 }
 
 /*

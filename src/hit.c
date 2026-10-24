@@ -297,6 +297,7 @@ mon_damage(object *monster, int damage)
 		message(hit_message, 1);
 		hit_message[0] = 0;
 		add_exp(monster->kill_exp, 1);
+		forget_monster(monster);
 		take_from_pack(monster, &level_monsters);
 
 		if (monster->m_flags & HOLDS) {
