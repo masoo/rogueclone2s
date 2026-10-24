@@ -121,10 +121,12 @@ throw_at_monster(object *monster, object *weapon)
 	weapon->quantity = t;
 
 	if (!rand_percent(hit_chance)) {
-		(void)utf8ncat(hit_message, mesg[213], MAX_MESG_BUFFER_SIZE);
+		snprintf(hit_message + strlen(hit_message),
+		    MAX_MESG_BUFFER_SIZE - strlen(hit_message), "%s", mesg[213]);
 		return 0;
 	}
-	(void)utf8ncat(hit_message, mesg[214], MAX_MESG_BUFFER_SIZE);
+	snprintf(hit_message + strlen(hit_message),
+	    MAX_MESG_BUFFER_SIZE - strlen(hit_message), "%s", mesg[214]);
 	if ((weapon->what_is == WAND) && rand_percent(75)) {
 		zap_monster(monster, weapon->which_kind);
 #if !defined(ORIGINAL)

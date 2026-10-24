@@ -70,29 +70,18 @@ mon_hit(object *monster, char *other, bool flame)
 
 	if (!rand_percent(hit_chance)) {
 		if (!fight_monster) {
-			utf8_int8_t tmp_message[MAX_MESG_BUFFER_SIZE];
-			int written =
-			    snprintf(tmp_message, MAX_MESG_BUFFER_SIZE,
-				mesg[18], (other ? other : mn));
-			if (written < 0 || written >= MAX_MESG_BUFFER_SIZE) {
-				tmp_message[MAX_MESG_BUFFER_SIZE - 1] = 0;
-			}
-			utf8ncat(hit_message, tmp_message,
-			    MAX_MESG_BUFFER_SIZE);
+			snprintf(hit_message + strlen(hit_message),
+			    sizeof(hit_message) - strlen(hit_message), mesg[18],
+			    (other ? other : mn));
 			message(hit_message, 1);
 			hit_message[0] = 0;
 		}
 		return;
 	}
 	if (!fight_monster) {
-		utf8_int8_t tmp_message[MAX_MESG_BUFFER_SIZE];
-		int written =
-		    snprintf(tmp_message, MAX_MESG_BUFFER_SIZE, mesg[19],
-			(other ? other : mn), (other ? mesg[20] : mesg[21]));
-		if (written < 0 || written >= MAX_MESG_BUFFER_SIZE) {
-			tmp_message[MAX_MESG_BUFFER_SIZE - 1] = 0;
-		}
-		utf8ncat(hit_message, tmp_message, MAX_MESG_BUFFER_SIZE);
+		snprintf(hit_message + strlen(hit_message),
+		    sizeof(hit_message) - strlen(hit_message), mesg[19],
+		    (other ? other : mn), (other ? mesg[20] : mesg[21]));
 		message(hit_message, 1);
 		hit_message[0] = 0;
 	}
