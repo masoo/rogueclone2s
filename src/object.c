@@ -18,6 +18,7 @@
 #include "utf8.h"
 
 #include "display.h"
+#include "init.h"
 #include "invent.h"
 #include "machdep.h"
 #include "message.h"
@@ -577,6 +578,8 @@ alloc_object(void)
 	} else if (!(obj = (object *)md_malloc(sizeof(object)))) {
 		message("メモリーが足りません。 ゲームをセーブします。", 0);
 		save_into_file(error_file);
+		/* セーブに成功すれば戻らない。失敗したら続けられない */
+		clean_up(mesg[17]);
 	}
 	obj->quantity = 1;
 	obj->ichar = 'L';
