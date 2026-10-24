@@ -16,8 +16,51 @@
 #include "rogue.h"
 
 static int ch_attr[256];
-utf8_int8_t *color_str = "cbmyg";
+#define DEFAULT_COLOR_STR "cbmyg"
+utf8_int8_t *color_str = DEFAULT_COLOR_STR;
 extern bool use_color;
+
+/*
+ * color_pair_of
+ * map オプションの 1 文字をカラーペア番号に変換する
+ * 対応しない文字なら -1 を返す
+ */
+static int
+color_pair_of(int ch)
+{
+	switch (ch) {
+	case 'w':
+		return WHITE;
+	case 'r':
+		return RED;
+	case 'g':
+		return GREEN;
+	case 'y':
+		return YELLOW;
+	case 'b':
+		return BLUE;
+	case 'm':
+		return MAGENTA;
+	case 'c':
+		return CYAN;
+	case 'W':
+		return WHITE_REVERSE;
+	case 'R':
+		return RED_REVERSE;
+	case 'G':
+		return GREEN_REVERSE;
+	case 'Y':
+		return YELLOW_REVERSE;
+	case 'B':
+		return BLUE_REVERSE;
+	case 'M':
+		return MAGENTA_REVERSE;
+	case 'C':
+		return CYAN_REVERSE;
+	default:
+		return -1;
+	}
+}
 
 /*
  * init_color_attr
@@ -28,7 +71,6 @@ init_color_attr(void)
 {
 	char *chx, chy, *chz;
 	int i, j, k;
-	utf8_int8_t color_type[] = "wrgybmcWRGYBMC";
 	int colormap_list[5];
 
 #if defined(COLOR)
@@ -62,57 +104,14 @@ init_color_attr(void)
 	}
 #endif /* COLOR */
 
-	/* 表示設定解析 */
+	/* 表示設定解析。指定が短い分や対応しない文字は既定の設定を使う */
+	for (i = 0; i < 5; i++) {
+		colormap_list[i] = color_pair_of(DEFAULT_COLOR_STR[i]);
+	}
 	for (i = 0; i < 5 && color_str[i]; i++) {
-		j = r_index(color_type, color_str[i], 0);
+		j = color_pair_of(color_str[i]);
 		if (j >= 0) {
-			switch (color_type[j]) {
-			default:
-				colormap_list[i] = 0;
-				break;
-			case 'w':
-				colormap_list[i] = WHITE;
-				break;
-			case 'r':
-				colormap_list[i] = RED;
-				break;
-			case 'g':
-				colormap_list[i] = GREEN;
-				break;
-			case 'y':
-				colormap_list[i] = YELLOW;
-				break;
-			case 'b':
-				colormap_list[i] = BLUE;
-				break;
-			case 'm':
-				colormap_list[i] = MAGENTA;
-				break;
-			case 'c':
-				colormap_list[i] = CYAN;
-				break;
-			case 'W':
-				colormap_list[i] = WHITE_REVERSE;
-				break;
-			case 'R':
-				colormap_list[i] = RED_REVERSE;
-				break;
-			case 'G':
-				colormap_list[i] = GREEN_REVERSE;
-				break;
-			case 'Y':
-				colormap_list[i] = YELLOW_REVERSE;
-				break;
-			case 'B':
-				colormap_list[i] = BLUE_REVERSE;
-				break;
-			case 'M':
-				colormap_list[i] = MAGENTA_REVERSE;
-				break;
-			case 'C':
-				colormap_list[i] = CYAN_REVERSE;
-				break;
-			}
+			colormap_list[i] = j;
 		}
 	}
 
