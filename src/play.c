@@ -214,6 +214,7 @@ play_level(void)
 			break;
 		case 'Q':
 			byebye(0);
+			break;
 		case '0':
 		case '1':
 		case '2':
