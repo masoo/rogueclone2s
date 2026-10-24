@@ -535,6 +535,7 @@ restore(char *fname)
 	}
 	msg_cleared = false;
 	ring_stats(0);
+	print_stats(STAT_ALL);
 
 	if (game_dir && *game_dir) {
 		if (chdir(game_dir) == -1)
@@ -620,6 +621,8 @@ rw_dungeon(FILE *fp, bool rw)
 			}
 			r_read(fp, buf, ROGUE_COLUMNS);
 
+			/* ステータス行は rogue の情報を読み込んだ後に
+			 * restore が print_stats で描き直す */
 			if (i < ROGUE_LINES - 1) {
 				for (j = 0; j < ROGUE_COLUMNS; j++) {
 					if (i < MIN_ROW) {
@@ -630,8 +633,6 @@ rw_dungeon(FILE *fp, bool rw)
 						    (unsigned char)buf[j]);
 					}
 				}
-			} else {
-				print_stats(STAT_ALL);
 			}
 		}
 		return;
