@@ -32,16 +32,16 @@ typedef unsigned char uchar;
 #define TRAP ((unsigned short)0400)
 #define HIDDEN ((unsigned short)01000)
 
-#define GOLD ((uint8_t)01)
-#define FOOD ((uint8_t)02)
-#define ARMOR ((uint8_t)04)
-#define WEAPON ((uint8_t)010)
-#define SCROL ((uint8_t)020)
-#define POTION ((uint8_t)040)
-#define WAND ((uint8_t)0100)
-#define RING ((uint8_t)0200)
-#define AMULET ((uint8_t)0400)
-#define ALL_OBJECTS ((uint8_t)0777)
+#define GOLD ((uint16_t)01)
+#define FOOD ((uint16_t)02)
+#define ARMOR ((uint16_t)04)
+#define WEAPON ((uint16_t)010)
+#define SCROL ((uint16_t)020)
+#define POTION ((uint16_t)040)
+#define WAND ((uint16_t)0100)
+#define RING ((uint16_t)0200)
+#define AMULET ((uint16_t)0400)
+#define ALL_OBJECTS ((uint16_t)0777)
 
 #define LEATHER 0
 #define RINGMAIL 1
@@ -214,7 +214,7 @@ struct obj {                    /* comment is monster meaning */
 	int8_t quiver;          /* monster slowed toggle */
 	int8_t trow, tcol;      /* target row, col */
 	int8_t hit_enchant;     /* how many moves is confused */
-	uint8_t what_is;        /* imitator's charactor (?!%: */
+	uint16_t what_is;       /* imitator's charactor (?!%: */
 	int8_t picked_up;       /* sleep from wand of sleep */
 	uint8_t in_use_flags;
 	struct obj *next_object; /* next monster */

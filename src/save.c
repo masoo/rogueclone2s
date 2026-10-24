@@ -32,7 +32,7 @@
 #include "score.h"
 
 #define SAVE_MAGIC "RC2S"
-#define SAVE_VERSION 1
+#define SAVE_VERSION 2
 
 short write_failed = 0;
 char *save_file = "";
@@ -755,7 +755,7 @@ write_obj(object *obj, FILE *fp)
 	write_int8(fp, obj->trow);
 	write_int8(fp, obj->tcol);
 	write_int8(fp, obj->hit_enchant);
-	write_uint8(fp, obj->what_is);
+	write_uint16(fp, obj->what_is);
 	write_int8(fp, obj->picked_up);
 	write_uint8(fp, obj->in_use_flags);
 }
@@ -797,7 +797,7 @@ read_obj(object *obj, FILE *fp)
 	obj->trow = read_int8(fp);
 	obj->tcol = read_int8(fp);
 	obj->hit_enchant = read_int8(fp);
-	obj->what_is = read_uint8(fp);
+	obj->what_is = read_uint16(fp);
 	obj->picked_up = read_int8(fp);
 	obj->in_use_flags = read_uint8(fp);
 	obj->next_object = NULL;
