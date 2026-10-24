@@ -422,8 +422,10 @@ options(void)
 	short ch;
 	short pos[ROGUE_LINES];
 	bool bbuf[ROGUE_LINES];
+	bool edited[ROGUE_LINES]; /* 文字列オプションを編集したか */
 	char cbuf[ROGUE_LINES][MAX_TITLE_LENGTH];
 	char optbuf[BUFSIZ];
+	char *cur;
 
 	/* 現在の画面を保存する */
 	for (lines = 1; lines < ROGUE_LINES - 1; lines++) {
@@ -443,13 +445,10 @@ options(void)
 			bbuf[n] = *(envopt[n].bp);
 			addstr_rogue(bbuf[n] ? "Yes" : "No");
 		} else {
-			strncpy(cbuf[n], *(envopt[n].cp), MAX_TITLE_LENGTH - 1);
-			cbuf[n][MAX_TITLE_LENGTH - 1] = '\0';
-			if (envopt[n].ab) {
-				i = strlen(cbuf[n]);
-				cbuf[n][i - 1] = 0;
-			}
-			addstr_rogue(cbuf[n]);
+			/* 現在の値は切り詰めずに表示し、編集した値だけ cbuf に持つ */
+			edited[n] = false;
+			cbuf[n][0] = '\0';
+			addstr_rogue(*(envopt[n].cp));
 		}
 		pos[n] =
 		    utf8_display_width(optdesc[n]) + strlen(envopt[n].name) + 7;
@@ -462,7 +461,8 @@ options(void)
 		if (envopt[i].bp) {
 			move(i, pos[i] + 2);
 		} else {
-			move(i, pos[i] + utf8_display_width(cbuf[i]) + 2);
+			cur = edited[i] ? cbuf[i] : *(envopt[i].cp);
+			move(i, pos[i] + utf8_display_width(cur) + 2);
 		}
 		refresh();
 		ch = rgetchar();
@@ -498,14 +498,19 @@ options(void)
 			bbuf[i] = (ch == 'y');
 			i++;
 		} else {
-			j = input_line(i, pos[i] + 2, cbuf[i], optbuf,
+			cur = edited[i] ? cbuf[i] : *(envopt[i].cp);
+			/* 入力欄に収まらない長い値は切り詰めて表示されるので
+			 * 表示を消してから編集する */
+			move(i, pos[i] + 2);
+			clrtoeol();
+			j = input_line(i, pos[i] + 2, cur, optbuf,
 			    sizeof(cbuf[i]), ch);
 			mvaddch(i, 1, ' ');
 			if (j < 0) {
 				break;
 			}
-			strncpy(cbuf[i], optbuf, MAX_TITLE_LENGTH - 1);
-			cbuf[i][MAX_TITLE_LENGTH - 1] = '\0';
+			snprintf(cbuf[i], sizeof(cbuf[i]), "%s", optbuf);
+			edited[i] = true;
 			i++;
 		}
 	}
@@ -520,13 +525,16 @@ options(void)
 	if (changed) {
 		optbuf[0] = 0;
 		for (i = 0; i < n; i++) {
-			strcat(optbuf, ",");
 			if (envopt[i].bp) {
+				strcat(optbuf, ",");
 				if (!bbuf[i]) {
 					strcat(optbuf, "no");
 				}
 				strcat(optbuf, envopt[i].name);
-			} else {
+			} else if (edited[i]) {
+				/* 編集していない値は書き戻さない。書き戻すと
+				 * env_get_value の上限で切り詰められてしまう */
+				strcat(optbuf, ",");
 				strcat(optbuf, envopt[i].name);
 				strcat(optbuf, ":");
 				strcat(optbuf, cbuf[i]);
