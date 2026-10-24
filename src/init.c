@@ -418,8 +418,12 @@ set_opts(char *env)
 		}
 		p = optname;
 		while (*ep && *ep != ',' && *ep != '=' && *ep != ':') {
-			*p++ = (*ep >= 'A' && *ep <= 'Z') ? (*ep++) - 'A' + 'a'
-							  : *ep++;
+			char c = (*ep >= 'A' && *ep <= 'Z') ? *ep - 'A' + 'a' : *ep;
+			/* 収まらない分は読み飛ばす */
+			if (p < optname + sizeof(optname) - 1) {
+				*p++ = c;
+			}
+			ep++;
 		}
 		*p = 0;
 		for (op = envopt; op->name; op++) {
