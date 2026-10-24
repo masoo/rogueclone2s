@@ -485,7 +485,7 @@ options(void)
 		}
 		if (envopt[i].bp) {
 			if (ch >= 'A' && ch <= 'Z') {
-				ch += 'a' - 'Z';
+				ch += 'a' - 'A';
 			}
 			if (ch != 'y' && ch != 'n') {
 				mvaddstr_rogue(i, pos[i] + 2, "(Yes or No)");
