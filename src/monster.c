@@ -12,6 +12,7 @@
 
 #include <curses.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <stdio.h>
 
 #include "utf8.h"
@@ -533,6 +534,20 @@ wake_up(object *monster)
 	if (!(monster->m_flags & NAPPING)) {
 		monster->m_flags &= (~(ASLEEP | IMITATES | WAKENS));
 	}
+}
+
+/*
+ * confuse_monster
+ * モンスターを混乱させ、混乱ターン数を加算する
+ * moves_confused は int8_t なので、上限を超えて負にならないようにする
+ */
+void
+confuse_monster(object *monster)
+{
+	int n = monster->moves_confused + get_rand(12, 22);
+
+	monster->m_flags |= CONFUSED;
+	monster->moves_confused = (n > INT8_MAX) ? INT8_MAX : n;
 }
 
 /*

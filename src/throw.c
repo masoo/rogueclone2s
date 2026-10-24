@@ -340,8 +340,7 @@ potion_monster(object *monster, unsigned short kind)
 		monster->m_flags |= (ASLEEP | WAKENS);
 		break;
 	case CONFUSION:
-		monster->m_flags |= CONFUSED;
-		monster->moves_confused += get_rand(12, 22);
+		confuse_monster(monster);
 		break;
 	case HASTE_SELF:
 		if (monster->m_flags & SLOWED)

@@ -244,8 +244,7 @@ zap_monster(object *monster, unsigned short kind)
 		tele_away(monster);
 		break;
 	case CONFUSE_MONSTER:
-		monster->m_flags |= CONFUSED;
-		monster->moves_confused += get_rand(12, 22);
+		confuse_monster(monster);
 		break;
 	case INVISIBILITY:
 		monster->m_flags |= INVISIBLE;
