@@ -31,6 +31,7 @@ extern int mvaddstr_rogue(int y, int x, const char *str);
 extern chtype mvinch_rogue(int y, int x);
 
 extern int utf8_display_width(const char *str);
+extern size_t utf8_fit_width(const char *str, int maxw, int *width);
 
 extern utf8_int8_t *color_str;
 

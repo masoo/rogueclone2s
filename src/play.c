@@ -411,6 +411,17 @@ again:
 }
 
 /*
+ * opt_value_width
+ * オプション画面で値を表示できる幅を返す
+ * 右端で折り返さず、カーソルを値の後ろに置けるよう 1 カラム残す
+ */
+static int
+opt_value_width(int pos)
+{
+	return ROGUE_COLUMNS - 1 - (pos + 2);
+}
+
+/*
  * options
  * オプション画面の表示と設定を行う
  */
@@ -437,6 +448,8 @@ options(void)
 	/* オプション画面を表示する */
 	clear();
 	for (n = 0; envopt[n].name; n++) {
+		pos[n] =
+		    utf8_display_width(optdesc[n]) + strlen(envopt[n].name) + 7;
 		mvaddstr_rogue(n, 2, optdesc[n]);
 		addstr_rogue(" (\"");
 		addstr_rogue(envopt[n].name);
@@ -445,13 +458,13 @@ options(void)
 			bbuf[n] = *(envopt[n].bp);
 			addstr_rogue(bbuf[n] ? "Yes" : "No");
 		} else {
-			/* 現在の値をそのまま表示し、編集した値は cbuf に持つ */
+			/* 値は幅に収めて表示し、編集した値は cbuf に持つ */
 			edited[n] = false;
 			cbuf[n][0] = '\0';
-			addstr_rogue(*(envopt[n].cp));
+			cur = *(envopt[n].cp);
+			addnstr(cur,
+			    utf8_fit_width(cur, opt_value_width(pos[n]), NULL));
 		}
-		pos[n] =
-		    utf8_display_width(optdesc[n]) + strlen(envopt[n].name) + 7;
 	}
 
 	/* オプションの設定 */
@@ -462,7 +475,8 @@ options(void)
 			move(i, pos[i] + 2);
 		} else {
 			cur = edited[i] ? cbuf[i] : *(envopt[i].cp);
-			move(i, pos[i] + utf8_display_width(cur) + 2);
+			(void)utf8_fit_width(cur, opt_value_width(pos[i]), &j);
+			move(i, pos[i] + j + 2);
 		}
 		refresh();
 		ch = rgetchar();

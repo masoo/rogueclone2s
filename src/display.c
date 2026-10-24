@@ -259,3 +259,43 @@ utf8_display_width(const char *str)
 	}
 	return width;
 }
+
+/*
+ * utf8_fit_width
+ * UTF-8 文字列のうち表示幅 maxw に収まる先頭部分のバイト数を返す
+ * width が NULL でなければ、その部分の表示幅を格納する
+ * 途切れた多バイト文字の手前で止まる
+ */
+size_t
+utf8_fit_width(const char *str, int maxw, int *width)
+{
+	size_t pos = 0;
+	int w = 0;
+
+	while (str[pos]) {
+		size_t cpsize = utf8codepointcalcsize(&str[pos]);
+		utf8_int32_t cp;
+		size_t k;
+		int cw;
+
+		for (k = 1; k < cpsize; k++) {
+			if (str[pos + k] == '\0') {
+				goto done;
+			}
+		}
+		utf8codepoint(&str[pos], &cp);
+		cw = wcwidth((wchar_t)cp);
+		if (cw < 0)
+			cw = 0;
+		if (w + cw > maxw) {
+			break;
+		}
+		w += cw;
+		pos += cpsize;
+	}
+done:
+	if (width) {
+		*width = w;
+	}
+	return pos;
+}
