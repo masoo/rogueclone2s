@@ -49,6 +49,8 @@ struct width_interval {
         int end;
 };
 
+/* 取り込み元の表をそのまま差し替えられるよう、表は整形しない */
+// clang-format off
 // https://github.com/jquast/wcwidth/blob/0.9.3/libwcwidth/src/tables/table_zero.c
 // at tag 0.9.3, commit d137ffb846aaca92615491f73d7cfda2076d9d2e (Unicode 18.0.0):
 static struct width_interval ZERO_WIDTH[] = {
@@ -529,6 +531,7 @@ static struct width_interval WIDE_EASTASIAN[] = {
         {0x20000, 0x2fffd},  // Cjk Unified Ideograph-20..(nil)
         {0x30000, 0x3fffd},  // Cjk Unified Ideograph-30..(nil)
 };
+// clang-format on
 
 static bool intable(struct width_interval* table, int table_length, int c) {
         // First quick check for Latin1 etc. characters.
