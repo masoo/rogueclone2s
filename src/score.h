@@ -17,6 +17,7 @@ extern void id_all(void);
 extern void xxxx(char *buf, short n);
 extern long xxx(bool st);
 extern void nickize(char *buf, char *score, char *n_name);
+extern int name_cmp(char *s1, char *s2);
 extern void center(short row, char *buf);
 extern void sf_error(void);
 

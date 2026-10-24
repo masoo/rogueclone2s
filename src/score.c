@@ -717,7 +717,7 @@ id_all(void)
  * スコアエントリのログイン名を比較する
  */
 #if !defined(TOPSCO)
-void
+int
 name_cmp(char *s1, char *s2)
 {
 	short i = 0;
