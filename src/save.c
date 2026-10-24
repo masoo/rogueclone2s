@@ -669,11 +669,18 @@ void
 write_string(char *s, FILE *fp)
 {
 	short n;
+	char buf[MAX_MESG_BUFFER_SIZE];
 
+	/* 元の文字列を壊さないよう、複製を暗号化して書き出す */
 	n = strlen(s) + 1;
-	xxxx(s, n);
+	if (n > (short)sizeof(buf)) {
+		n = sizeof(buf);
+	}
+	memcpy(buf, s, n);
+	buf[n - 1] = '\0';
+	xxxx(buf, n);
 	write_int16(fp, n);
-	r_write(fp, s, n);
+	r_write(fp, buf, n);
 }
 
 /*
