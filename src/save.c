@@ -656,7 +656,8 @@ rw_id(id id_table[], FILE *fp, int n, bool wr)
 		} else {
 			id_table[i].value = read_int16(fp);
 			id_table[i].id_status = read_uint16(fp);
-			read_string(id_table[i].title, MAX_MESG_BUFFER_SIZE, fp);
+			read_string(id_table[i].title, MAX_MESG_BUFFER_SIZE,
+			    fp);
 		}
 	}
 }

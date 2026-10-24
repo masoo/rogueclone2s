@@ -486,7 +486,7 @@ gr_armor(object *obj, int assign_wk)
 		obj->which_kind = get_rand(0, (ARMORS - 1));
 	obj->class = obj->which_kind + 2;
 	if ((obj->which_kind == PLATE) || (obj->which_kind == SPLINT)) {
-		obj->class --;
+		obj->class--;
 	}
 	obj->is_protected = 0;
 	obj->d_enchant = 0;

@@ -393,7 +393,7 @@ do_opts(void)
 void
 set_opts(char *env)
 {
-	short not ;
+	short not;
 	char *ep, *p;
 	opt *op;
 	char optname[20];
@@ -418,7 +418,8 @@ set_opts(char *env)
 		}
 		p = optname;
 		while (*ep && *ep != ',' && *ep != '=' && *ep != ':') {
-			char c = (*ep >= 'A' && *ep <= 'Z') ? *ep - 'A' + 'a' : *ep;
+			char c =
+			    (*ep >= 'A' && *ep <= 'Z') ? *ep - 'A' + 'a' : *ep;
 			/* 収まらない分は読み飛ばす */
 			if (p < optname + sizeof(optname) - 1) {
 				*p++ = c;
@@ -438,7 +439,7 @@ set_opts(char *env)
 				continue;
 			}
 			if (op->bp) {
-				*(op->bp) = !not ;
+				*(op->bp) = !not;
 			}
 			if (op->cp && (*ep == '=' || *ep == ':')) {
 				env_get_value(op->cp, ep + 1, op->ab, op->nc);

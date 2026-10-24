@@ -37,7 +37,8 @@ extern char *curse_message;
 extern char hit_message[];
 
 /* throw: プレイヤーがアイテムを投げる処理 */
-void throw(void)
+void
+throw(void)
 {
 	short wch;
 	object *weapon;
@@ -122,7 +123,8 @@ throw_at_monster(object *monster, object *weapon)
 
 	if (!rand_percent(hit_chance)) {
 		snprintf(hit_message + strlen(hit_message),
-		    MAX_MESG_BUFFER_SIZE - strlen(hit_message), "%s", mesg[213]);
+		    MAX_MESG_BUFFER_SIZE - strlen(hit_message), "%s",
+		    mesg[213]);
 		return 0;
 	}
 	snprintf(hit_message + strlen(hit_message),

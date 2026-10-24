@@ -66,7 +66,7 @@ zapp(void)
 	if (wand->class <= 0) {
 		message(mesg[281], 0);
 	} else {
-		wand->class --;
+		wand->class--;
 		row = rogue.row;
 		col = rogue.col;
 		if (wand->which_kind == MAGIC_MISSILE) {

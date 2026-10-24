@@ -445,7 +445,7 @@ options(void)
 			bbuf[n] = *(envopt[n].bp);
 			addstr_rogue(bbuf[n] ? "Yes" : "No");
 		} else {
-			/* 現在の値は切り詰めずに表示し、編集した値だけ cbuf に持つ */
+			/* 現在の値をそのまま表示し、編集した値は cbuf に持つ */
 			edited[n] = false;
 			cbuf[n][0] = '\0';
 			addstr_rogue(*(envopt[n].cp));

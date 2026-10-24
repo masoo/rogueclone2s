@@ -187,8 +187,8 @@ input_line(int row, int col, char *insert, char *buf, size_t bufsize, int ch)
  */
 int
 do_input_line(bool is_msg, int row, int col, char *prompt, char *insert,
-    char *buf, size_t bufsize, char *if_cancelled, bool add_blank,
-    bool do_echo, int first_ch)
+    char *buf, size_t bufsize, char *if_cancelled, bool add_blank, bool do_echo,
+    int first_ch)
 {
 	short ch;
 	int i = 0, n = 0;
@@ -284,7 +284,7 @@ do_input_line(bool is_msg, int row, int col, char *prompt, char *insert,
 			else
 				expected = 2;
 
-			/* 収まらない場合は捨てる。後続バイトは次の周回で捨てられる */
+			/* 収まらなければ捨てる。後続バイトは次の周回で捨てる */
 			if (i + (int)expected <= limit) {
 				buf[i] = ch;
 				for (size_t b = 1; b < expected; b++) {
