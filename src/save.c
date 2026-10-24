@@ -418,6 +418,7 @@ save_into_file(char *sfile)
 
 	if (write_failed) {
 		(void)md_df(sfile); /* delete file */
+		md_heed_signals();  /* ゲームに戻るのでシグナル処理を元に戻す */
 	} else {
 		clean_up("");
 	}
