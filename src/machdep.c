@@ -362,9 +362,8 @@ md_gseed(void)
 void
 md_exit(int status)
 {
-	if (*org_dir) {
-		if (chdir(org_dir) == -1)
-			clean_up("ディレクトリを変更できません。");
-	}
+	/* 起動時のディレクトリには戻さない。カレントディレクトリは
+	 * プロセスごとのもので終了後には何も残らないうえ、chdir() に失敗した
+	 * ときに clean_up() を呼ぶと md_exit() との間で無限に再帰する */
 	exit(status);
 }
