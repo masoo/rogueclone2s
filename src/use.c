@@ -170,6 +170,7 @@ read_scroll(void)
 {
 	short ch;
 	object *obj;
+	bool nap = false;
 
 	ch = pack_letter(mesg[245], SCROL);
 
@@ -229,7 +230,9 @@ read_scroll(void)
 		break;
 	case SLEEP:
 		message(mesg[254], 0);
-		take_a_nap();
+		/* 眠っている間に巻物を盗まれると obj が解放されるので、 */
+		/* 巻物を消費した後 (関数末尾) で take_a_nap を呼ぶ */
+		nap = true;
 		break;
 	case PROTECT_ARMOR:
 		if (rogue.armor) {
@@ -262,7 +265,11 @@ read_scroll(void)
 		id_scrolls[obj->which_kind].id_status = IDENTIFIED;
 	}
 #endif /* ORIGINAL */
-	vanish(obj, (obj->which_kind != SLEEP), &rogue.pack);
+	/* 睡眠の巻物は take_a_nap がターンを進めるので reg_move しない */
+	vanish(obj, !nap, &rogue.pack);
+	if (nap) {
+		take_a_nap();
+	}
 }
 
 /* vanish: 使用したアイテムを消費し、数量を減らすか除去する */
