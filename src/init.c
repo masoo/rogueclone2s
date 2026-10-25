@@ -397,6 +397,7 @@ set_opts(char *env)
 	char *ep, *p;
 	opt *op;
 	char optname[20];
+	char *old_dir = game_dir;
 
 	if (*env == 0) {
 		return;
@@ -451,9 +452,18 @@ set_opts(char *env)
 		}
 	}
 
-	if (game_dir && *game_dir) {
-		if (chdir(game_dir) == -1)
-			clean_up("ディレクトリを変更できません。");
+	/* ゲームディレクトリーが設定されたときだけ移動する。相対パスは
+	 * 起動時のディレクトリーからたどるので、ゲーム中に options() から
+	 * 呼ばれたときのためにいったん起動時のディレクトリーへ戻る */
+	if (game_dir != old_dir) {
+		if (*org_dir) {
+			if (chdir(org_dir) == -1)
+				clean_up("ディレクトリを変更できません。");
+		}
+		if (game_dir && *game_dir) {
+			if (chdir(game_dir) == -1)
+				clean_up("ディレクトリを変更できません。");
+		}
 	}
 }
 
