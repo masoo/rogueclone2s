@@ -484,6 +484,11 @@ env_get_value(char **s, char *e, bool add_blank, bool no_colon)
 		 * 終端や区切りを越えないよう 1 バイトずつ確かめる */
 		if ((unsigned char)*e & 0x80) {
 			size_t cpsize = utf8codepointcalcsize(e);
+			/* ASCII と同じく 30 バイトで打ち切る。文字の途中では
+			 * 切らない */
+			if (i + cpsize > 30) {
+				break;
+			}
 			while (cpsize-- > 0 && *e && *e != ',') {
 				e++;
 				i++;

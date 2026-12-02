@@ -402,7 +402,8 @@ put_scores(object *monster, short other)
 			sf_error();
 		}
 		xxxx(scores[i], SCORE_ENTRY_SIZE - 2);
-		/* 壊れたファイルでも以降の文字列処理が終端を越えないようにする */
+		/* 壊れたファイルでも以降の文字列処理が終端を越えないようにする
+		 */
 		scores[i][SCORE_ENTRY_SIZE - 2] = '\0';
 		scores[i][SCORE_ENTRY_SIZE - 1] = '\0';
 		if ((n = fread(n_names[i], sizeof(char), 30, fp)) < 30) {
@@ -501,6 +502,25 @@ put_scores(object *monster, short other)
 }
 
 /*
+ * trim_broken_utf8_tail
+ * バイト数で切り詰めた文字列の末尾に残った途中までの UTF-8 文字を取り除く
+ */
+static void
+trim_broken_utf8_tail(char *s)
+{
+	size_t len = strlen(s);
+	size_t j = len;
+
+	while (j > 0 && ((unsigned char)s[j - 1] & 0xC0) == 0x80) {
+		j--;
+	}
+	if (j > 0 && ((unsigned char)s[j - 1] & 0x80) &&
+	    (j - 1) + utf8codepointcalcsize(s + j - 1) > len) {
+		s[j - 1] = '\0';
+	}
+}
+
+/*
  * insert_score
  * スコアをランキングの指定位置に挿入する
  */
@@ -589,6 +609,7 @@ insert_score(char scores[][SCORE_ENTRY_SIZE], char n_names[][30], char *n_name,
 	(void)snprintf(scores[rank], SCORE_ENTRY_SIZE, "%s", buf);
 	(void)strncpy(n_names[rank], n_name, 29);
 	n_names[rank][29] = '\0';
+	trim_broken_utf8_tail(n_names[rank]);
 }
 
 /*
