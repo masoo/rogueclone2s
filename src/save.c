@@ -16,6 +16,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 
 #include "utf8.h"
@@ -751,25 +752,37 @@ rw_rooms(FILE *fp, bool rw)
 }
 
 /*
+ * rogue_time_to_time_t
+ * rogue_time を time_t に変換する
+ * (セーブ時に秒へ 10 を足したまま繰り上げていない値も正しく扱う)
+ */
+static time_t
+rogue_time_to_time_t(const rogue_time *rt)
+{
+	struct tm t;
+
+	memset(&t, 0, sizeof(t));
+	t.tm_year = rt->year;
+	t.tm_mon = rt->month - 1;
+	t.tm_mday = rt->day;
+	t.tm_hour = rt->hour;
+	t.tm_min = rt->minute;
+	t.tm_sec = rt->second;
+	t.tm_isdst = -1;
+	return mktime(&t);
+}
+
+/*
  * has_been_touched
  * セーブファイルが改竄されていないか判定する
+ * 年月日時分秒を辞書順に比べると、保存時刻の秒に足した猶予が 60 を
+ * 越えたときに分の繰り上がりを無視して誤判定するので、秒に直して比べる
  */
 bool
 has_been_touched(rogue_time *saved_time, rogue_time *mod_time)
 {
-	short *sav, *mod;
-	int i;
-
-	sav = (short *)saved_time;
-	mod = (short *)mod_time;
-	for (i = 0; i < 6; i++) {
-		if (*sav < *mod) {
-			return true;
-		} else if (*sav++ > *mod++) {
-			return false;
-		}
-	}
-	return false;
+	return rogue_time_to_time_t(saved_time) <
+	       rogue_time_to_time_t(mod_time);
 }
 
 /*
