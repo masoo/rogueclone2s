@@ -8,6 +8,7 @@ extern void messagenf(size_t size, bool intrpt, const char *fmt, ...);
 extern void message_desc(object *obj, const char *suffix, bool intrpt);
 extern void remessage(void);
 extern void check_message(void);
+extern void redraw_message(const char *msg, bool cleared);
 extern int get_direction(void);
 extern int get_input_line(char *prompt, char *insert, char *buf, size_t bufsize,
     char *if_cancelled, bool add_blank, bool do_echo);

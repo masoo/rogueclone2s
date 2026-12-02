@@ -37,6 +37,7 @@ extern char login_name[];
 extern char *m_names[];
 extern short cur_level, max_level;
 extern bool score_only, show_skull, msg_cleared;
+extern char msg_line[];
 extern char *byebye_string, *nick_name;
 
 /*
@@ -319,9 +320,11 @@ mvaddbanner(int row, int col, int *ban)
 void
 quit(bool from_intrpt)
 {
-	char buf[128];
-	short i, orow = 0,
-		 ocol = 0; /* 初期化されず使われている変数のため 0 を代入 */
+	/* メッセージ行は日本語を含むので、画面の文字ではなく
+	 * 表示中のメッセージの文字列を退避する */
+	char saved_msg[MAX_MESG_BUFFER_SIZE];
+	short orow = 0,
+	      ocol = 0; /* 初期化されず使われている変数のため 0 を代入 */
 	bool mc = false;
 
 	md_ignore_signals();
@@ -331,10 +334,7 @@ quit(bool from_intrpt)
 		orow = rogue.row;
 		ocol = rogue.col;
 		mc = msg_cleared;
-
-		for (i = 0; i < ROGUE_COLUMNS; i++) {
-			buf[i] = mvinch_rogue(0, i);
-		}
+		(void)snprintf(saved_msg, sizeof(saved_msg), "%s", msg_line);
 	}
 	check_message();
 	message("ゲームを終了してよいのですか？", 1);
@@ -342,10 +342,7 @@ quit(bool from_intrpt)
 		md_heed_signals();
 		check_message();
 		if (from_intrpt) {
-			for (i = 0; i < ROGUE_COLUMNS; i++) {
-				mvaddch_rogue(0, i, (unsigned char)buf[i]);
-			}
-			msg_cleared = mc;
+			redraw_message(saved_msg, mc);
 			move(orow, ocol);
 			refresh();
 		}

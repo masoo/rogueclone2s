@@ -136,6 +136,25 @@ check_message(void)
 }
 
 /*
+ * redraw_message
+ * 退避しておいたメッセージ行を、確認を待たずに描き直す
+ * (cleared が真なら空のメッセージ行に戻す)
+ */
+void
+redraw_message(const char *msg, bool cleared)
+{
+	move(MIN_ROW - 1, 0);
+	clrtoeol();
+	if (!cleared) {
+		(void)snprintf(msg_line, sizeof(msg_line), "%s", msg);
+		mvaddstr_rogue(MIN_ROW - 1, 0, msg_line);
+		addch_rogue(' ');
+		msg_col = utf8_display_width(msg_line);
+	}
+	msg_cleared = cleared;
+}
+
+/*
  * get_direction
  * 移動方向の入力を取得する
  */
