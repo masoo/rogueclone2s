@@ -560,6 +560,21 @@ mask_room(short rn, short *row, short *col, unsigned short mask)
 	return false;
 }
 
+/*
+ * is_maze_tunnel
+ * 迷路づくりで調べるマスが通路か判定する
+ * 迷路は画面の端の部屋にも作られ、上下左右 2 マス先まで調べるので
+ * ダンジョンの外は通路でないものとして扱う
+ */
+static bool
+is_maze_tunnel(short r, short c)
+{
+	if (r < 0 || r >= ROGUE_LINES || c < 0 || c >= ROGUE_COLUMNS) {
+		return false;
+	}
+	return dungeon[r][c] == TUNNEL;
+}
+
 void
 make_maze(short r, short c, short tr, short br, short lc, short rc)
 {
@@ -587,34 +602,34 @@ make_maze(short r, short c, short tr, short br, short lc, short rc)
 	for (i = 0; i < 4; i++) {
 		switch (dirs[i]) {
 		case UPWARD:
-			if (((r - 1) >= tr) && (dungeon[r - 1][c] != TUNNEL) &&
-			    (dungeon[r - 1][c - 1] != TUNNEL) &&
-			    (dungeon[r - 1][c + 1] != TUNNEL) &&
-			    (dungeon[r - 2][c] != TUNNEL)) {
+			if (((r - 1) >= tr) && (!is_maze_tunnel(r - 1, c)) &&
+			    (!is_maze_tunnel(r - 1, c - 1)) &&
+			    (!is_maze_tunnel(r - 1, c + 1)) &&
+			    (!is_maze_tunnel(r - 2, c))) {
 				make_maze((r - 1), c, tr, br, lc, rc);
 			}
 			break;
 		case DOWN:
-			if (((r + 1) <= br) && (dungeon[r + 1][c] != TUNNEL) &&
-			    (dungeon[r + 1][c - 1] != TUNNEL) &&
-			    (dungeon[r + 1][c + 1] != TUNNEL) &&
-			    (dungeon[r + 2][c] != TUNNEL)) {
+			if (((r + 1) <= br) && (!is_maze_tunnel(r + 1, c)) &&
+			    (!is_maze_tunnel(r + 1, c - 1)) &&
+			    (!is_maze_tunnel(r + 1, c + 1)) &&
+			    (!is_maze_tunnel(r + 2, c))) {
 				make_maze((r + 1), c, tr, br, lc, rc);
 			}
 			break;
 		case LEFT:
-			if (((c - 1) >= lc) && (dungeon[r][c - 1] != TUNNEL) &&
-			    (dungeon[r - 1][c - 1] != TUNNEL) &&
-			    (dungeon[r + 1][c - 1] != TUNNEL) &&
-			    (dungeon[r][c - 2] != TUNNEL)) {
+			if (((c - 1) >= lc) && (!is_maze_tunnel(r, c - 1)) &&
+			    (!is_maze_tunnel(r - 1, c - 1)) &&
+			    (!is_maze_tunnel(r + 1, c - 1)) &&
+			    (!is_maze_tunnel(r, c - 2))) {
 				make_maze(r, (c - 1), tr, br, lc, rc);
 			}
 			break;
 		case RIGHT:
-			if (((c + 1) <= rc) && (dungeon[r][c + 1] != TUNNEL) &&
-			    (dungeon[r - 1][c + 1] != TUNNEL) &&
-			    (dungeon[r + 1][c + 1] != TUNNEL) &&
-			    (dungeon[r][c + 2] != TUNNEL)) {
+			if (((c + 1) <= rc) && (!is_maze_tunnel(r, c + 1)) &&
+			    (!is_maze_tunnel(r - 1, c + 1)) &&
+			    (!is_maze_tunnel(r + 1, c + 1)) &&
+			    (!is_maze_tunnel(r, c + 2))) {
 				make_maze(r, (c + 1), tr, br, lc, rc);
 			}
 			break;
