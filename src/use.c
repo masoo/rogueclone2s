@@ -195,7 +195,7 @@ read_scroll(void)
 	case ENCH_WEAPON:
 		if (rogue.weapon) {
 			if (rogue.weapon->what_is == WEAPON) {
-				messagenf(ROGUE_COLUMNS, 0, mesg[249],
+				messagenf(MAX_MESG_BUFFER_SIZE, 0, mesg[249],
 				    name_of(rogue.weapon), get_ench_color());
 				if (coin_toss()) {
 					rogue.weapon->hit_enchant++;
@@ -210,7 +210,7 @@ read_scroll(void)
 		break;
 	case ENCH_ARMOR:
 		if (rogue.armor) {
-			messagenf(ROGUE_COLUMNS, 0, mesg[251],
+			messagenf(MAX_MESG_BUFFER_SIZE, 0, mesg[251],
 			    get_ench_color());
 			rogue.armor->d_enchant++;
 			rogue.armor->is_cursed = 0;
