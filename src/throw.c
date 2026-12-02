@@ -228,17 +228,26 @@ flop_weapon(object *weapon, short row, short col)
 	short mch, dch;
 	unsigned short mon;
 
-	while (
-	    (i < 9) && dungeon[row][col] & ~(FLOOR | TUNNEL | DOOR | MONSTER)) {
-		rand_around(i++, &row, &col);
-		if ((row > (ROGUE_LINES - 2)) || (row < MIN_ROW) ||
-		    (col > (ROGUE_COLUMNS - 1)) || (col < 0) ||
-		    (!dungeon[row][col]) ||
-		    (dungeon[row][col] & ~(FLOOR | TUNNEL | DOOR | MONSTER))) {
-			continue;
+	/* 着地点に物や罠があれば周囲 8 マスから置ける場所を探す。
+	 * 候補の判定にループ条件を使うと、置けない候補 (NOTHING) を
+	 * 見た時点で探索が打ち切られるので、候補は別の変数で調べる */
+	if (dungeon[row][col] & ~(FLOOR | TUNNEL | DOOR | MONSTER)) {
+		short r = row, c = col;
+
+		while (i < 9) {
+			rand_around(i++, &r, &c);
+			if ((r > (ROGUE_LINES - 2)) || (r < MIN_ROW) ||
+			    (c > (ROGUE_COLUMNS - 1)) || (c < 0) ||
+			    (!dungeon[r][c]) ||
+			    (dungeon[r][c] &
+				~(FLOOR | TUNNEL | DOOR | MONSTER))) {
+				continue;
+			}
+			row = r;
+			col = c;
+			found = true;
+			break;
 		}
-		found = true;
-		break;
 	}
 
 	if (found || (i == 0)) {
