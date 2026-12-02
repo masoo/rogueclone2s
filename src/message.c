@@ -506,11 +506,12 @@ save_screen(void)
 			found_non_blank = false;
 			for (j = (ROGUE_COLUMNS - 1); j >= 0; j--) {
 				buf[j] = mvinch_rogue(i, j);
-				if (!found_non_blank) {
-					if ((buf[j] != ' ') || (j == 0)) {
-						buf[j + ((j == 0) ? 0 : 1)] = 0;
-						found_non_blank = true;
-					}
+				if (!found_non_blank &&
+				    ((buf[j] != ' ') || (j == 0))) {
+					/* 0 カラム目だけに文字がある行でも
+					 * その文字を残す */
+					buf[(buf[j] != ' ') ? j + 1 : j] = 0;
+					found_non_blank = true;
 				}
 			}
 			fputs(buf, fp);
