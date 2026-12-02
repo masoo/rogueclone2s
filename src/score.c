@@ -487,15 +487,27 @@ put_scores(object *monster, short other)
 			message(mesg[186], 0);
 			sf_error();
 		}
+		bool write_failed = false;
+
 		(void)xxx(1);
 		for (i = 0; i < ne; i++) {
 			xxxx(scores[i], SCORE_ENTRY_SIZE - 2);
-			fwrite(scores[i], sizeof(char), SCORE_ENTRY_SIZE - 2,
-			    fp);
+			if (fwrite(scores[i], sizeof(char),
+				SCORE_ENTRY_SIZE - 2,
+				fp) != SCORE_ENTRY_SIZE - 2) {
+				write_failed = true;
+			}
 			xxxx(n_names[i], 30);
-			fwrite(n_names[i], sizeof(char), 30, fp);
+			if (fwrite(n_names[i], sizeof(char), 30, fp) != 30) {
+				write_failed = true;
+			}
 		}
-		fclose(fp);
+		if (fclose(fp) == EOF) {
+			write_failed = true;
+		}
+		if (write_failed) {
+			sf_error();
+		}
 	}
 	message("", 0);
 	clean_up("");
