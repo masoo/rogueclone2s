@@ -61,8 +61,12 @@ message(char *msg, bool intrpt)
 		wait_for_ack();
 		check_message();
 	}
-	(void)strncpy(msg_line, msg, sizeof(msg_line) - 1);
-	msg_line[sizeof(msg_line) - 1] = '\0';
+	/* remessage は msg_line 自身を渡すので、重なる領域を strncpy で
+	 * コピーしないよう同じときは飛ばす */
+	if (msg != msg_line) {
+		(void)strncpy(msg_line, msg, sizeof(msg_line) - 1);
+		msg_line[sizeof(msg_line) - 1] = '\0';
+	}
 	mvaddstr_rogue(MIN_ROW - 1, 0, msg);
 	addch_rogue(' ');
 	refresh();
