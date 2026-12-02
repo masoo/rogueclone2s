@@ -501,22 +501,21 @@ void
 save_screen(void)
 {
 	FILE *fp;
-	short i, j;
-	char buf[ROGUE_COLUMNS + 2];
-	bool found_non_blank;
+	short i;
+	int n;
+	/* 日本語を含む行も扱えるよう、1 文字 4 バイトまでの大きさを取る */
+	char buf[MAX_MESG_BUFFER_SIZE + 1];
 
 	if ((fp = fopen("rogue.screen", "w")) != NULL) {
 		for (i = 0; i < ROGUE_LINES; i++) {
-			found_non_blank = false;
-			for (j = (ROGUE_COLUMNS - 1); j >= 0; j--) {
-				buf[j] = mvinch_rogue(i, j);
-				if (!found_non_blank &&
-				    ((buf[j] != ' ') || (j == 0))) {
-					/* 0 カラム目だけに文字がある行でも
-					 * その文字を残す */
-					buf[(buf[j] != ' ') ? j + 1 : j] = 0;
-					found_non_blank = true;
-				}
+			/* mvinch は 1 セルの下位 8 ビットしか返さず日本語が
+			 * 化けるので、行を文字列として読み出す */
+			if (mvinnstr(i, 0, buf, sizeof(buf) - 1) == ERR) {
+				buf[0] = '\0';
+			}
+			buf[sizeof(buf) - 1] = '\0';
+			for (n = strlen(buf); n > 0 && buf[n - 1] == ' '; n--) {
+				buf[n - 1] = '\0';
 			}
 			fputs(buf, fp);
 			putc('\n', fp);
