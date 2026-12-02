@@ -337,6 +337,23 @@ save_game(void)
 }
 
 /*
+ * expand_home
+ * 先頭の '~' をホームディレクトリに置き換えたファイル名を返す
+ * (置き換えたときは buf に書き込み、それ以外は fname をそのまま返す)
+ */
+static char *
+expand_home(char *fname, char *buf, size_t size)
+{
+	char *hptr;
+
+	if (fname[0] == '~' && (hptr = md_ghome())) {
+		(void)snprintf(buf, size, "%s%s", hptr, fname + 1);
+		return buf;
+	}
+	return fname;
+}
+
+/*
  * save_into_file
  * 指定ファイルにゲーム状態を書き出す
  */
@@ -346,20 +363,13 @@ save_into_file(char *sfile)
 	FILE *fp;
 	int file_id;
 	char name_buffer[ROGUE_PATH_MAX];
-	char *hptr;
 	rogue_time rt_buf;
 
 	if (*org_dir) {
 		if (chdir(org_dir) == -1)
 			clean_up("ディレクトリを変更できません。");
 	}
-	if (sfile[0] == '~') {
-		if ((hptr = md_ghome())) {
-			(void)snprintf(name_buffer, sizeof(name_buffer), "%s%s",
-			    hptr, sfile + 1);
-			sfile = name_buffer;
-		}
-	}
+	sfile = expand_home(sfile, name_buffer, sizeof(name_buffer));
 	if (((fp = fopen(sfile, "wb")) == NULL) ||
 	    ((file_id = md_get_file_id(sfile)) == -1)) {
 		message("セーブファイルにアクセスできません。", 0);
@@ -442,12 +452,14 @@ restore(char *fname)
 	rogue_time saved_time, mod_time;
 	char buf[4];
 	char tbuf[40];
+	char name_buffer[ROGUE_PATH_MAX];
 	int new_file_id, saved_file_id;
 
 	if (*org_dir) {
 		if (chdir(org_dir) == -1)
 			clean_up("ディレクトリを変更できません。");
 	}
+	fname = expand_home(fname, name_buffer, sizeof(name_buffer));
 
 	if (((new_file_id = md_get_file_id(fname)) == -1) ||
 	    ((fp = fopen(fname, "rb")) == NULL)) {
