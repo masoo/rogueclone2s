@@ -794,6 +794,10 @@ aim_monster(object *monster)
 	short i, rn, d, r;
 
 	rn = get_room_number(monster->row, monster->col);
+	if (rn == NO_ROOM) {
+		/* 通路など部屋の外では目標の扉を決めない */
+		return;
+	}
 	r = get_rand(0, 12);
 
 	for (i = 0; i < 4; i++) {
