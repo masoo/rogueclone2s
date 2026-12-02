@@ -104,12 +104,14 @@ throw_at_monster(object *monster, object *weapon)
 
 	hit_chance = get_hit_chance(weapon);
 	damage = get_weapon_damage(weapon);
-	if ((weapon->which_kind == ARROW) &&
-	    (rogue.weapon && (rogue.weapon->which_kind == BOW))) {
+	if ((weapon->what_is == WEAPON) && (weapon->which_kind == ARROW) &&
+	    (rogue.weapon && (rogue.weapon->what_is == WEAPON) &&
+		(rogue.weapon->which_kind == BOW))) {
 		damage += get_weapon_damage(rogue.weapon);
 		damage = ((damage * 2) / 3);
 		hit_chance += (hit_chance / 3);
-	} else if ((weapon->in_use_flags & BEING_WIELDED) &&
+	} else if ((weapon->what_is == WEAPON) &&
+		   (weapon->in_use_flags & BEING_WIELDED) &&
 		   ((weapon->which_kind == DAGGER) ||
 		       (weapon->which_kind == SHURIKEN) ||
 		       (weapon->which_kind == DART))) {
