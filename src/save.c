@@ -370,8 +370,12 @@ save_into_file(char *sfile)
 			clean_up("ディレクトリを変更できません。");
 	}
 	sfile = expand_home(sfile, name_buffer, sizeof(name_buffer));
-	if (((fp = fopen(sfile, "wb")) == NULL) ||
-	    ((file_id = md_get_file_id(sfile)) == -1)) {
+	if ((fp = fopen(sfile, "wb")) == NULL) {
+		message("セーブファイルにアクセスできません。", 0);
+		goto err_return;
+	}
+	if ((file_id = md_get_file_id(sfile)) == -1) {
+		fclose(fp);
 		message("セーブファイルにアクセスできません。", 0);
 		goto err_return;
 	}
