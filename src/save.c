@@ -59,6 +59,7 @@ extern bool score_only;
 extern short m_moves;
 
 extern bool msg_cleared;
+extern char msg_line[];
 
 /*
  * r_read
@@ -549,7 +550,6 @@ restore(char *fname)
 	if ((!wizard) && !md_df(fname)) {
 		clean_up("ファイルを消すことができません。");
 	}
-	msg_cleared = false;
 	ring_stats(0);
 	print_stats(STAT_ALL);
 
@@ -618,15 +618,26 @@ void
 rw_dungeon(FILE *fp, bool rw)
 {
 	short i, j;
-	char buf[ROGUE_COLUMNS];
+	char buf[ROGUE_COLUMNS + 1];
 
 	if (rw) { // 書き込み時実行
 		for (i = 0; i < ROGUE_LINES; i++) {
 			for (j = 0; j < ROGUE_COLUMNS; j++) {
 				write_uint16(fp, dungeon[i][j]);
 			}
-			for (j = 0; j < ROGUE_COLUMNS; j++) {
-				buf[j] = mvinch_rogue(i, j);
+			if (i < MIN_ROW) {
+				/* メッセージ行は日本語を含むので、画面の文字
+				 * ではなく表示中のメッセージを文字列で書く */
+				memset(buf, 0, sizeof(buf));
+				if (!msg_cleared) {
+					(void)snprintf(buf, sizeof(buf), "%s",
+					    msg_line);
+					utf8_trim_broken_tail(buf);
+				}
+			} else {
+				for (j = 0; j < ROGUE_COLUMNS; j++) {
+					buf[j] = mvinch_rogue(i, j);
+				}
 			}
 			r_write(fp, buf, ROGUE_COLUMNS);
 		}
@@ -638,17 +649,23 @@ rw_dungeon(FILE *fp, bool rw)
 			}
 			r_read(fp, buf, ROGUE_COLUMNS);
 
-			/* ステータス行は rogue の情報を読み込んだ後に
-			 * restore が print_stats で描き直す */
-			if (i < ROGUE_LINES - 1) {
+			if (i < MIN_ROW) {
+				/* メッセージ行。以前の形式では画面の文字が
+				 * 空白で埋めて入っているので、末尾の空白を除く
+				 */
+				buf[ROGUE_COLUMNS] = '\0';
+				for (j = strlen(buf);
+				    j > 0 && buf[j - 1] == ' '; j--) {
+					buf[j - 1] = '\0';
+				}
+				utf8_trim_broken_tail(buf);
+				redraw_message(buf, buf[0] == '\0');
+			} else if (i < ROGUE_LINES - 1) {
+				/* ステータス行は rogue の情報を読み込んだ後に
+				 * restore が print_stats で描き直す */
 				for (j = 0; j < ROGUE_COLUMNS; j++) {
-					if (i < MIN_ROW) {
-						mvaddch(i, j,
-						    (unsigned char)buf[j]);
-					} else {
-						mvaddch_rogue(i, j,
-						    (unsigned char)buf[j]);
-					}
+					mvaddch_rogue(i, j,
+					    (unsigned char)buf[j]);
 				}
 			}
 		}
