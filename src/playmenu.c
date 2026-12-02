@@ -56,6 +56,8 @@ static const char *item_prefix[MENU_ITEMS] = {"Ｎ．", "Ｒ．", "Ｓ．", "Ｑ
 static const int conn_up[MENU_ITEMS] = {3, 0, 1, 2};
 static const int conn_down[MENU_ITEMS] = {1, 2, 3, 0};
 
+#define MENU_ESC_WAIT_MS 100 /* ESC の後続バイトを待つ時間 (ミリ秒) */
+
 /*
  * menu_getchar
  * メニュー用キー入力
@@ -71,24 +73,30 @@ menu_getchar(void)
 	if (ch != '\033')
 		return ch;
 
-	/* ESC の後に '[' が続くか確認（ノンブロッキング） */
-	nodelay(stdscr, TRUE);
+	/* ESC の後に '[' または 'O' が続くか確認する。端末や回線によっては
+	 * 後続のバイトが少し遅れて届くので、即座に打ち切らず短く待つ */
+	timeout(MENU_ESC_WAIT_MS);
 	int ch2 = getch();
-	nodelay(stdscr, FALSE);
 
 	if (ch2 == ERR) {
 		/* ESC 単体 */
+		timeout(-1);
 		return '\033';
 	}
-	if (ch2 != '[') {
-		/* ESC + 非 '[': 読み捨て */
+	if (ch2 != '[' && ch2 != 'O') {
+		/* ESC + その他: 読み捨て */
+		timeout(-1);
 		return MK_NONE;
 	}
 
-	/* CSI シーケンス: 最終バイトを取得 */
-	nodelay(stdscr, TRUE);
+	/* CSI (ESC [) または SS3 (ESC O) シーケンス: 最終バイトを取得
+	 * (ESC [ 1 ; 5 A のような引数付きのものは引数を読み飛ばし、
+	 * 残りが次の入力として解釈されないようにする) */
 	int ch3 = getch();
-	nodelay(stdscr, FALSE);
+	while (ch3 != ERR && ch3 >= 0x20 && ch3 <= 0x3f) {
+		ch3 = getch();
+	}
+	timeout(-1);
 
 	if (ch3 == ERR)
 		return MK_NONE;
