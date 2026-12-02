@@ -32,6 +32,7 @@ extern chtype mvinch_rogue(int y, int x);
 
 extern int utf8_display_width(const char *str);
 extern size_t utf8_fit_width(const char *str, int maxw, int *width);
+extern void utf8_trim_broken_tail(char *s);
 
 extern utf8_int8_t *color_str;
 

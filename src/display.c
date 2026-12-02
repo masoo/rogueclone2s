@@ -300,3 +300,22 @@ done:
 	}
 	return pos;
 }
+
+/*
+ * utf8_trim_broken_tail
+ * バイト数で切り詰めた文字列の末尾に残った途中までの UTF-8 文字を取り除く
+ */
+void
+utf8_trim_broken_tail(char *s)
+{
+	size_t len = strlen(s);
+	size_t j = len;
+
+	while (j > 0 && ((unsigned char)s[j - 1] & 0xC0) == 0x80) {
+		j--;
+	}
+	if (j > 0 && ((unsigned char)s[j - 1] & 0x80) &&
+	    (j - 1) + utf8codepointcalcsize(s + j - 1) > len) {
+		s[j - 1] = '\0';
+	}
+}
