@@ -146,15 +146,15 @@ rogue_hit(object *monster, bool force_hit)
 		if (wizard) {
 			damage *= 3;
 		}
-		if (mon_damage(monster, damage)) { /* still alive? */
-			if (!fight_monster) {
-				int written = snprintf(hit_message,
-				    MAX_MESG_BUFFER_SIZE, mesg[23], nick_name);
-				if (written < 0 ||
-				    written >= MAX_MESG_BUFFER_SIZE) {
-					hit_message[MAX_MESG_BUFFER_SIZE - 1] =
-					    0;
-				}
+		if (!mon_damage(monster, damage)) {
+			/* 倒したモンスターは解放済みなので以降は触らない */
+			return;
+		}
+		if (!fight_monster) {
+			int written = snprintf(hit_message,
+			    MAX_MESG_BUFFER_SIZE, mesg[23], nick_name);
+			if (written < 0 || written >= MAX_MESG_BUFFER_SIZE) {
+				hit_message[MAX_MESG_BUFFER_SIZE - 1] = 0;
 			}
 		}
 	RET:
