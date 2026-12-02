@@ -503,6 +503,8 @@ gr_armor(object *obj, int assign_wk)
 	}
 }
 
+static void set_wand_charges(object *obj);
+
 /*
  * gr_wand
  * ランダムな杖を生成する
@@ -512,6 +514,16 @@ gr_wand(object *obj)
 {
 	obj->what_is = WAND;
 	obj->which_kind = get_rand(0, (WANDS - 1));
+	set_wand_charges(obj);
+}
+
+/*
+ * set_wand_charges
+ * 杖の種類に応じた使用回数を設定する
+ */
+static void
+set_wand_charges(object *obj)
+{
 	if (obj->which_kind == MAGIC_MISSILE) {
 		obj->class = get_rand(6, 12);
 	} else if (obj->which_kind == CANCELLATION) {
@@ -781,6 +793,12 @@ new_object_for_wizard(void)
 		obj->which_kind = ch - 'a';
 		if (obj->what_is == RING) {
 			gr_ring(obj, 0);
+		}
+
+		if (obj->what_is == WAND) {
+			/* 使用回数は gr_wand が乱数で選んだ種類のものなので
+			 * 選んだ種類に合わせて決め直す */
+			set_wand_charges(obj);
 		}
 
 		if (obj->what_is == ARMOR) {         /* by Yasha */
