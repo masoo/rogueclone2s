@@ -441,7 +441,7 @@ single_inv(short ichar)
 		return;
 	}
 	if (!(obj = get_letter_object(ch))) {
-		message(mesg[41], 0);
+		message(mesg[42], 0);
 		return;
 	}
 	p = desc;
