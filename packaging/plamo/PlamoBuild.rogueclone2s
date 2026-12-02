@@ -1,13 +1,14 @@
 #!/bin/sh
 ##############################################################
 pkgbase="rogueclone2s"
-vers="9.0"
-url="https://github.com/masoo/rogueclone2s/archive/refs/tags/${vers}.tar.gz"
+vers="10.0"
+tag="RELEASE_10"
+url="https://github.com/masoo/rogueclone2s/archive/refs/tags/${tag}.tar.gz"
 verify=""
 digest=""
 arch=`uname -m`
 build=B1
-src="rogueclone2s-${vers}"
+src="rogueclone2s-${tag}"
 OPT_CONFIG=""
 DOCS="COPYING README NEWS AUTHORS ChangeLog ChangeLog-0 INSTALL MANIFEST TODO doc/options.doc doc/rogue.doc"
 patchfiles=""
