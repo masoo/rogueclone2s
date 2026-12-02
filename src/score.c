@@ -402,10 +402,14 @@ put_scores(object *monster, short other)
 			sf_error();
 		}
 		xxxx(scores[i], SCORE_ENTRY_SIZE - 2);
+		/* 壊れたファイルでも以降の文字列処理が終端を越えないようにする */
+		scores[i][SCORE_ENTRY_SIZE - 2] = '\0';
+		scores[i][SCORE_ENTRY_SIZE - 1] = '\0';
 		if ((n = fread(n_names[i], sizeof(char), 30, fp)) < 30) {
 			sf_error();
 		}
 		xxxx(n_names[i], 30);
+		n_names[i][29] = '\0';
 	}
 	fclose(fp);
 	ne = i;
