@@ -55,7 +55,7 @@ char *syllables[MAXSYLLABLES] = {mesg[454], mesg[455], mesg[456], mesg[457],
 
 extern bool wizard;
 
-char descs[ROGUE_LINES][ROGUE_COLUMNS]; /* multi-purpose screen saver */
+char descs[ROGUE_LINES][MAX_MESG_BUFFER_SIZE]; /* multi-purpose screen saver */
 
 /*
  * inventory
@@ -86,7 +86,7 @@ nextpage:
 			*p++ = obj->ichar;
 			*p++ = Protected(obj) ? '}' : ')';
 			*p++ = ' ';
-			get_desc(obj, p, ROGUE_COLUMNS - 4, 0);
+			get_desc(obj, p, sizeof(descs[i]) - 4, 0);
 			if ((n = utf8_display_width(descs[i])) > maxlen) {
 				maxlen = n;
 			}
@@ -448,7 +448,7 @@ single_inv(short ichar)
 	*p++ = ch;
 	*p++ = ((obj->what_is & ARMOR) && obj->is_protected) ? '}' : ')';
 	*p++ = ' ';
-	get_desc(obj, p, ROGUE_COLUMNS - 3, 1);
+	get_desc(obj, p, sizeof(desc) - 3, 1);
 	message(desc, 0);
 }
 
@@ -591,10 +591,10 @@ nextpage:
 		if (dp->type == 0) {
 			p[0] = '\0';
 		} else if (dp->no < 0) {
-			(void)snprintf(p, ROGUE_COLUMNS, mesg[47], dp->name);
+			(void)snprintf(p, sizeof(descs[i]), mesg[47], dp->name);
 		} else {
-			(void)snprintf(p, ROGUE_COLUMNS, "  %s%s%s", dp->real,
-			    dp->sub, dp->name);
+			(void)snprintf(p, sizeof(descs[i]), "  %s%s%s",
+			    dp->real, dp->sub, dp->name);
 		}
 		if ((n = utf8_display_width(p)) > maxlen) {
 			maxlen = n;
@@ -610,7 +610,8 @@ nextpage:
 		return;
 	}
 
-	snprintf(descs[i++], ROGUE_COLUMNS, "%s", msg);
+	snprintf(descs[i], sizeof(descs[i]), "%s", msg);
+	i++;
 	col = ROGUE_COLUMNS - (maxlen + 2);
 	for (row = 0; row < i; row++) {
 		if (row > 0) {

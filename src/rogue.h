@@ -314,7 +314,7 @@ extern room rooms[];
 extern trap traps[];
 extern unsigned short dungeon[ROGUE_LINES][ROGUE_COLUMNS];
 extern object level_objects;
-extern char descs[ROGUE_LINES][ROGUE_COLUMNS];
+extern char descs[ROGUE_LINES][MAX_MESG_BUFFER_SIZE];
 
 extern id id_scrolls[];
 extern id id_potions[];
