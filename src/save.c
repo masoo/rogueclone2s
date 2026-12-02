@@ -571,6 +571,7 @@ read_pack(object *pack, FILE *fp, bool is_rogue)
 	for (;;) {
 		read_obj(&r_obj, fp);
 		if (r_obj.ichar == 0) {
+			free(r_obj.damage);
 			pack->next_object = (object *)0;
 			break;
 		}
@@ -775,6 +776,39 @@ write_obj(object *obj, FILE *fp)
 }
 
 /*
+ * is_valid_damage
+ * ダメージ文字列が "数字d数字" を '/' で区切った形か確かめる
+ * (get_damage などは各区切りに 'd' があることを前提に読み進める)
+ */
+static bool
+is_valid_damage(const char *s)
+{
+	for (;;) {
+		if (*s < '0' || *s > '9') {
+			return false;
+		}
+		while (*s >= '0' && *s <= '9') {
+			s++;
+		}
+		if (*s++ != 'd') {
+			return false;
+		}
+		if (*s < '0' || *s > '9') {
+			return false;
+		}
+		while (*s >= '0' && *s <= '9') {
+			s++;
+		}
+		if (*s == '\0') {
+			return true;
+		}
+		if (*s++ != '/') {
+			return false;
+		}
+	}
+}
+
+/*
  * read_obj
  * オブジェクトの情報をファイルから読み込む
  */
@@ -792,9 +826,13 @@ read_obj(object *obj, FILE *fp)
 		clean_up("メモリを確保できません。");
 	}
 	r_read(fp, (char *)obj->damage, damage_size * sizeof(utf8_int8_t));
+	obj->damage[damage_size - 1] = '\0';
 
 	obj->quantity = read_int16(fp);
 	obj->ichar = read_int8(fp);
+	if (obj->ichar != 0 && !is_valid_damage(obj->damage)) {
+		clean_up("セーブファイルが壊れています。");
+	}
 	obj->kill_exp = read_int16(fp);
 	obj->is_protected = read_int8(fp);
 	obj->is_cursed = read_int8(fp);
