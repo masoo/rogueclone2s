@@ -387,7 +387,8 @@ move_onto(void)
 bool
 is_direction(int c)
 {
-	return (bool)((strchr("hjklbyun\033", c) != (char *)0) ? true : false);
+	/* strchr は c == 0 で終端に一致するので 0 を除く */
+	return c != 0 && strchr("hjklbyun\033", c) != NULL;
 }
 
 /*
