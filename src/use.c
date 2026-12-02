@@ -145,7 +145,7 @@ quaff(void)
 		}
 		break;
 	case SEE_INVISIBLE:
-		messagenf(80, 0, mesg[244], fruit);
+		messagenf(MAX_MESG_BUFFER_SIZE, 0, mesg[244], fruit);
 		if (blind) {
 			unblind();
 		}
@@ -397,7 +397,7 @@ eat(void)
 			} else
 				message(mesg[266], 0);
 		} else {
-			messagenf(70, 0, mesg[267], fruit);
+			messagenf(MAX_MESG_BUFFER_SIZE, 0, mesg[267], fruit);
 		}
 	} else {
 		moves = get_rand(700, 900);
